@@ -31,15 +31,19 @@ def ingest_docs():
     print("Splitting documents into chunks...")
     # Split documents using RecursiveCharacterTextSplitter
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=800,
-        chunk_overlap=100
+        chunk_size=600,
+        chunk_overlap=150,
+        separators=['\n\n', '\n', '. ', ' ', '']
     )
     chunks = text_splitter.split_documents(documents)
     print(f"Split into {len(chunks)} chunks.")
 
     print("Initializing embedding model...")
     # Using HuggingFace embeddings as a fast/free option since Groq doesn't provide embeddings
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+    embeddings = HuggingFaceEmbeddings(
+        model_name="BAAI/bge-large-en-v1.5",
+        encode_kwargs={'normalize_embeddings': True}
+    )
 
     print("Creating FAISS vector store...")
     # Create FAISS vector store from chunks and embeddings
